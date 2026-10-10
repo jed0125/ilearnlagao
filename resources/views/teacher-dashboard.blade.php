@@ -18,24 +18,37 @@
 
                 <main class="min-w-0 space-y-6">
                     <section>
-                        <h2 class="mb-3 text-xl font-semibold tracking-tight text-white">My posted lessons</h2>
-                        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                            <article class="overflow-hidden rounded-xl bg-[#1a1a1a]">
-                                <div class="h-24 bg-[#1e3a5f]" aria-hidden="true"></div>
-                                <div class="px-4 py-3">
-                                    <h3 class="font-semibold text-white">Cell structure</h3>
-                                    <p class="mt-0.5 text-sm text-zinc-400">Biology · posted Mon</p>
-                                </div>
-                            </article>
+                        <div class="mb-3 flex items-center justify-between gap-4">
+                            <h2 class="text-xl font-semibold tracking-tight text-white">My posted lessons</h2>
 
-                            <article class="overflow-hidden rounded-xl bg-[#1a1a1a]">
-                                <div class="h-24 bg-[#1a3d2e]" aria-hidden="true"></div>
-                                <div class="px-4 py-3">
-                                    <h3 class="font-semibold text-white">Derivatives intro</h3>
-                                    <p class="mt-0.5 text-sm text-zinc-400">Calculus · posted Wed</p>
-                                </div>
-                            </article>
+                            <div class="flex items-center gap-4 text-sm font-medium">
+                                <a href="{{ route('lessons.index') }}" class="text-zinc-400 transition-colors hover:text-white">
+                                    View all
+                                </a>
+                                <a href="{{ route('lessons.create') }}" class="text-blue-400 transition-colors hover:text-blue-300">
+                                    Post a lesson
+                                </a>
+                            </div>
                         </div>
+
+                        @if ($lessons->isEmpty())
+                            <div class="rounded-xl bg-[#1a1a1a] px-4 py-6 text-center">
+                                <p class="text-sm text-zinc-400">You haven't posted any lessons yet.</p>
+                                <a href="{{ route('lessons.create') }}" class="mt-2 inline-block text-sm font-medium text-blue-400 hover:text-blue-300">
+                                    Post your first lesson
+                                </a>
+                            </div>
+                        @else
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                {{-- Newest 4 of this teacher's own lessons --}}
+                                @foreach ($lessons as $lesson)
+                                    @include('lessons.partials.card', [
+                                        'lesson' => $lesson,
+                                        'showTeacher' => false,
+                                    ])
+                                @endforeach
+                            </div>
+                        @endif
                     </section>
 
                     <section>

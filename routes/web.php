@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\LessonController;
 use App\Http\Controllers\ProfileController;
+use App\Models\Lesson;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -19,17 +21,43 @@ Route::get('/dashboard', function () {
 
 // Teacher Dashboard — left sidebar + posted lessons + grading/messages widgets
 Route::get('/teacher/dashboard', function () {
-    return view('teacher-dashboard');
+    // Only this teacher's own lessons, newest first
+    $lessons = auth()->user()->lessons()->latest()->take(4)->get();
+
+    return view('teacher-dashboard', compact('lessons'));
 })->middleware(['auth', 'teacher'])->name('teacher.dashboard');
 
 // Student Dashboard
 Route::get('/student/dashboard', function () {
-    return view('student-dashboard');
+    // Every lesson in the school for now — later scoped to the student's section
+    $lessons = Lesson::with('teacher')->latest()->take(4)->get();
+
+    return view('student-dashboard', compact('lessons'));
 })->middleware(['auth', 'student'])->name('student.dashboard');
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+// Teacher-only write operations. The `teacher` middleware blocks students at the
+// door; LessonPolicy then narrows edit/update/delete to the owning teacher.
+//
+// NOTE: `lessons/create` is registered before `lessons/{lesson}` on purpose —
+// otherwise the literal string "create" is captured as a lesson id and 404s.
+Route::middleware(['auth', 'teacher'])->group(function () {
+    Route::get('/lessons/create', [LessonController::class, 'create'])->name('lessons.create');
+    Route::post('/lessons', [LessonController::class, 'store'])->name('lessons.store');
+    Route::get('/lessons/{lesson}/edit', [LessonController::class, 'edit'])->name('lessons.edit');
+    Route::put('/lessons/{lesson}', [LessonController::class, 'update'])->name('lessons.update');
+    Route::delete('/lessons/{lesson}', [LessonController::class, 'destroy'])->name('lessons.destroy');
+});
+
+// Lessons — any signed-in user can browse; only the owner can write
+Route::middleware('auth')->group(function () {
+    Route::get('/lessons', [LessonController::class, 'index'])->name('lessons.index');
+    Route::get('/lessons/{lesson}', [LessonController::class, 'show'])->name('lessons.show');
 });
 
 require __DIR__.'/auth.php';

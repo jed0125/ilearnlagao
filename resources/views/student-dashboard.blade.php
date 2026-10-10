@@ -20,24 +20,29 @@
                 {{-- Center column: lessons + assignments --}}
                 <main class="min-w-0 flex-1 space-y-10">
                     <section>
-                        <h2 class="mb-4 text-2xl font-semibold tracking-tight text-white">Recent lessons</h2>
-                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            {{-- Placeholder lesson cards until the lessons module is wired --}}
-                            <article class="overflow-hidden rounded-xl bg-[#1a1a1a]">
-                                <div class="h-28 bg-[#1e3a5f]"></div>
-                                <div class="p-4">
-                                    <h3 class="font-semibold text-white">Cell structure</h3>
-                                    <p class="mt-1 text-sm text-zinc-400">Biology · posted Mon</p>
-                                </div>
-                            </article>
-                            <article class="overflow-hidden rounded-xl bg-[#1a1a1a]">
-                                <div class="h-28 bg-[#1a3d2e]"></div>
-                                <div class="p-4">
-                                    <h3 class="font-semibold text-white">Derivatives intro</h3>
-                                    <p class="mt-1 text-sm text-zinc-400">Calculus · posted Wed</p>
-                                </div>
-                            </article>
+                        <div class="mb-4 flex items-center justify-between gap-4">
+                            <h2 class="text-2xl font-semibold tracking-tight text-white">Recent lessons</h2>
+
+                            <a href="{{ route('lessons.index') }}" class="text-sm font-medium text-zinc-400 transition-colors hover:text-white">
+                                View all
+                            </a>
                         </div>
+
+                        @if ($lessons->isEmpty())
+                            <div class="rounded-xl bg-[#1a1a1a] px-5 py-6 text-center">
+                                <p class="text-zinc-400">No lessons have been posted yet.</p>
+                            </div>
+                        @else
+                            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                {{-- Newest 4 lessons from any teacher; section scoping comes later --}}
+                                @foreach ($lessons as $lesson)
+                                    @include('lessons.partials.card', [
+                                        'lesson' => $lesson,
+                                        'showTeacher' => true,
+                                    ])
+                                @endforeach
+                            </div>
+                        @endif
                     </section>
 
                     <section>

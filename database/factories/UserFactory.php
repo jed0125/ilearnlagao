@@ -42,4 +42,26 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    /**
+     * Indicate that the user is a teacher (teachers carry no section).
+     */
+    public function teacher(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'teacher',
+            'section' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is a student in the given section.
+     */
+    public function student(string $section = 'Grade 10 - Diamond'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => 'student',
+            'section' => $section,
+        ]);
+    }
 }
