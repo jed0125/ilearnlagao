@@ -49,7 +49,13 @@ class AssignmentController extends Controller
     {
         $this->authorize('view', $assignment);
 
-        $submissions = $assignment->submissions()->with('student')->get();
+        $user = Auth::user();
+        $submissions = collect();
+
+        // Only load submissions if user is the owning teacher
+        if ($user->isTeacher() && $assignment->teacher_id === $user->id) {
+            $submissions = $assignment->submissions()->with('student')->get();
+        }
 
         return view('assignments.show', compact('assignment', 'submissions'));
     }

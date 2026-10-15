@@ -150,7 +150,7 @@
                             @endif
                         @endif
 
-                        @if ($isTeacher && $submissions->isNotEmpty())
+                        @if ($isOwner && $submissions->isNotEmpty())
                             <div class="mt-8">
                                 <h3 class="font-semibold text-white">Submissions ({{ $submissions->count() }})</h3>
 

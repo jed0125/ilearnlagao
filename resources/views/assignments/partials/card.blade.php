@@ -48,6 +48,12 @@
             <span>Created {{ $assignment->created_at->diffForHumans() }}</span>
         </div>
 
+        @if ($canManage && isset($assignment->submissions_count))
+            <div class="mt-2 text-xs text-zinc-400">
+                {{ $assignment->submissions_count }} submission{{ $assignment->submissions_count !== 1 ? 's' : '' }}
+            </div>
+        @endif
+
         @if ($isStudent)
             <div class="mt-3 pt-3 border-t border-white/5 text-xs text-zinc-500">
                 @if ($isSubmitted)

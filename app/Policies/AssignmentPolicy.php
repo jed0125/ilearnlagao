@@ -14,7 +14,8 @@ class AssignmentPolicy
 
     public function view(User $user, Assignment $assignment): bool
     {
-        return $user->exists;
+        // Students can view any assignment; teachers can only view their own
+        return $user->isStudent() || ($user->isTeacher() && $assignment->teacher_id === $user->id);
     }
 
     public function create(User $user): bool

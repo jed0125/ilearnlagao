@@ -433,4 +433,93 @@ class AssignmentTest extends TestCase
 
         $this->assertDatabaseCount('submissions', 0);
     }
+
+    public function test_another_teacher_cannot_see_submissions_on_someone_elses_assignment(): void
+    {
+        $teacherA = User::factory()->teacher()->create();
+        $teacherB = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+        
+        $assignment = $this->assignmentFor($teacherA);
+        Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'content' => 'Secret submission.',
+            'submitted_at' => now(),
+        ]);
+
+        // Teacher B tries to view Teacher A's assignment
+        $response = $this->actingAs($teacherB)
+            ->get(route('assignments.show', $assignment));
+        
+        // Should get 403 (policy denies view)
+        $response->assertForbidden();
+    }
+
+    public function test_another_teacher_cannot_open_student_submission(): void
+    {
+        $teacherA = User::factory()->teacher()->create();
+        $teacherB = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+        
+        $assignment = $this->assignmentFor($teacherA);
+        $submission = Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'content' => 'Private submission.',
+            'submitted_at' => now(),
+        ]);
+
+        // Teacher B tries to view the submission
+        $this->actingAs($teacherB)
+            ->get(route('submissions.show', $submission))
+            ->assertForbidden();
+    }
+
+    public function test_another_teacher_cannot_download_student_file(): void
+    {
+        Storage::fake('local');
+
+        $teacherA = User::factory()->teacher()->create();
+        $teacherB = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+        $assignment = $this->assignmentFor($teacherA);
+        $file = UploadedFile::fake()->create('report.pdf', 100);
+        $path = $file->store('submissions', 'local');
+
+        $submission = Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'file_path' => $path,
+            'submitted_at' => now(),
+        ]);
+
+        // Teacher B tries to download the file
+        $this->actingAs($teacherB)
+            ->get(route('submissions.download', $submission))
+            ->assertForbidden();
+    }
+
+    public function test_student_cannot_see_other_students_submissions_on_assignment_page(): void
+    {
+        $teacher = User::factory()->teacher()->create();
+        $studentA = User::factory()->student()->create();
+        $studentB = User::factory()->student()->create();
+        $assignment = $this->assignmentFor($teacher);
+        
+        Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $studentA->id,
+            'content' => 'Student A submission.',
+            'submitted_at' => now(),
+        ]);
+
+        // Student B views the assignment page
+        $response = $this->actingAs($studentB)
+            ->get(route('assignments.show', $assignment));
+        
+        // Should see the assignment but NOT Student A's submission
+        $response->assertOk()
+            ->assertDontSee('Student A submission.');
+    }
 }
