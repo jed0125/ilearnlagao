@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SubmissionController;
+use App\Models\Assignment;
 use App\Models\Lesson;
 use Illuminate\Support\Facades\Route;
 
@@ -23,16 +26,25 @@ Route::get('/dashboard', function () {
 Route::get('/teacher/dashboard', function () {
     // Only this teacher's own lessons, newest first
     $lessons = auth()->user()->lessons()->latest()->take(4)->get();
+    $assignments = auth()->user()->assignments()->withCount('submissions')->latest()->take(4)->get();
 
-    return view('teacher-dashboard', compact('lessons'));
+    return view('teacher-dashboard', compact('lessons', 'assignments'));
 })->middleware(['auth', 'teacher'])->name('teacher.dashboard');
 
 // Student Dashboard
 Route::get('/student/dashboard', function () {
     // Every lesson in the school for now — later scoped to the student's section
     $lessons = Lesson::with('teacher')->latest()->take(4)->get();
+    $assignments = Assignment::with('teacher')
+        ->where('due_at', '>=', now())
+        ->whereDoesntHave('submissions', function ($query) {
+            $query->where('student_id', auth()->id());
+        })
+        ->latest()
+        ->take(4)
+        ->get();
 
-    return view('student-dashboard', compact('lessons'));
+    return view('student-dashboard', compact('lessons', 'assignments'));
 })->middleware(['auth', 'student'])->name('student.dashboard');
 
 Route::middleware('auth')->group(function () {
@@ -58,6 +70,27 @@ Route::middleware(['auth', 'teacher'])->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/lessons', [LessonController::class, 'index'])->name('lessons.index');
     Route::get('/lessons/{lesson}', [LessonController::class, 'show'])->name('lessons.show');
+});
+
+// Assignments — teacher write, anyone read
+Route::middleware(['auth', 'teacher'])->group(function () {
+    Route::get('/assignments/create', [AssignmentController::class, 'create'])->name('assignments.create');
+    Route::post('/assignments', [AssignmentController::class, 'store'])->name('assignments.store');
+    Route::get('/assignments/{assignment}/edit', [AssignmentController::class, 'edit'])->name('assignments.edit');
+    Route::put('/assignments/{assignment}', [AssignmentController::class, 'update'])->name('assignments.update');
+    Route::delete('/assignments/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/assignments', [AssignmentController::class, 'index'])->name('assignments.index');
+    Route::get('/assignments/{assignment}', [AssignmentController::class, 'show'])->name('assignments.show');
+});
+
+// Submissions — student submit, student/teacher view own
+Route::middleware('auth')->group(function () {
+    Route::post('/assignments/{assignment}/submissions', [SubmissionController::class, 'store'])->name('submissions.store');
+    Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
+    Route::get('/submissions/{submission}/download', [SubmissionController::class, 'download'])->name('submissions.download');
 });
 
 require __DIR__.'/auth.php';

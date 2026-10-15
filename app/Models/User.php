@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class User extends Authenticatable
 {
@@ -83,5 +84,21 @@ class User extends Authenticatable
     public function lessons(): HasMany
     {
         return $this->hasMany(Lesson::class, 'teacher_id');
+    }
+
+    /**
+     * Get all assignments created by this teacher.
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class, 'teacher_id');
+    }
+
+    /**
+     * Get all submissions made by this student.
+     */
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(Submission::class, 'student_id');
     }
 }

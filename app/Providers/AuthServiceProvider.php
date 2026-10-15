@@ -2,8 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Assignment;
 use App\Models\Lesson;
+use App\Models\Submission;
+use App\Policies\AssignmentPolicy;
 use App\Policies\LessonPolicy;
+use App\Policies\SubmissionPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 
 class AuthServiceProvider extends ServiceProvider
@@ -14,7 +18,9 @@ class AuthServiceProvider extends ServiceProvider
      * @var array
      */
     protected $policies = [
+        Assignment::class => AssignmentPolicy::class,
         Lesson::class => LessonPolicy::class,
+        Submission::class => SubmissionPolicy::class,
     ];
 
     /**

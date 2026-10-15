@@ -52,10 +52,37 @@
                     </section>
 
                     <section>
-                        <h2 class="mb-3 text-xl font-semibold tracking-tight text-white">Assignments</h2>
-                        <div class="rounded-xl bg-[#1a1a1a] px-4 py-4">
-                            <p class="text-sm text-zinc-400">3 active assignments across your sections.</p>
+                        <div class="mb-3 flex items-center justify-between gap-4">
+                            <h2 class="text-xl font-semibold tracking-tight text-white">My assignments</h2>
+
+                            <div class="flex items-center gap-4 text-sm font-medium">
+                                <a href="{{ route('assignments.index') }}" class="text-zinc-400 transition-colors hover:text-white">
+                                    View all
+                                </a>
+                                <a href="{{ route('assignments.create') }}" class="text-blue-400 transition-colors hover:text-blue-300">
+                                    Create assignment
+                                </a>
+                            </div>
                         </div>
+
+                        @if ($assignments->isEmpty())
+                            <div class="rounded-xl bg-[#1a1a1a] px-4 py-6 text-center">
+                                <p class="text-sm text-zinc-400">You haven't created any assignments yet.</p>
+                                <a href="{{ route('assignments.create') }}" class="mt-2 inline-block text-sm font-medium text-blue-400 hover:text-blue-300">
+                                    Create your first assignment
+                                </a>
+                            </div>
+                        @else
+                            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                {{-- Newest 4 of this teacher's own assignments --}}
+                                @foreach ($assignments as $assignment)
+                                    @include('assignments.partials.card', [
+                                        'assignment' => $assignment,
+                                        'showTeacher' => false,
+                                    ])
+                                @endforeach
+                            </div>
+                        @endif
                     </section>
                 </main>
 

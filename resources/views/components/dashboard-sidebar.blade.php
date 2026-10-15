@@ -66,7 +66,7 @@
             Lessons
         </a>
 
-        <a href="#" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors {{ $navClass('assignments') }}">
+        <a href="{{ route('assignments.index') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors {{ $navClass('assignments') }}">
             <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="5" y="3" width="14" height="18" rx="2" />
                 <path stroke-linecap="round" d="M9 8h6M9 12h6M9 16h4" />
