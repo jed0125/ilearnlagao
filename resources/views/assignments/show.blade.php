@@ -168,7 +168,13 @@
                                             </div>
 
                                             <div class="flex items-center gap-2">
-                                                @if ($submission->file_path)
+                                                @php
+                                                    $hasText = !empty($submission->content);
+                                                    $hasFile = !empty($submission->file_path);
+                                                    $typeLabel = $hasText && $hasFile ? 'Text + file' : ($hasText ? 'Text answer' : ($hasFile ? 'File' : 'Empty'));
+                                                @endphp
+                                                <span class="text-xs text-zinc-500">{{ $typeLabel }}</span>
+                                                @if ($hasFile)
                                                     <a href="{{ route('submissions.download', $submission) }}"
                                                        class="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-blue-400 transition-colors hover:border-blue-500 hover:text-blue-300">
                                                         Download file

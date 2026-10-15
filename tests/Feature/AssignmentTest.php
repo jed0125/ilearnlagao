@@ -522,4 +522,91 @@ class AssignmentTest extends TestCase
         $response->assertOk()
             ->assertDontSee('Student A submission.');
     }
+
+    public function test_teacher_sees_text_answer_on_submission_page(): void
+    {
+        $teacher = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+        $assignment = $this->assignmentFor($teacher);
+        $submission = Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'content' => "Line 1\nLine 2\nLine 3",
+            'submitted_at' => now(),
+        ]);
+
+        $response = $this->actingAs($teacher)
+            ->get(route('submissions.show', $submission));
+        
+        $response->assertOk()
+            ->assertSee('Line 1')
+            ->assertSee('Line 2')
+            ->assertSee('Line 3');
+    }
+
+    public function test_text_only_submission_shows_no_download_button(): void
+    {
+        $teacher = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+        $assignment = $this->assignmentFor($teacher);
+        $submission = Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'content' => 'Just text, no file.',
+            'submitted_at' => now(),
+        ]);
+
+        $response = $this->actingAs($teacher)
+            ->get(route('submissions.show', $submission));
+        
+        $response->assertOk()
+            ->assertSee('Just text, no file.')
+            ->assertDontSee('Download file');
+    }
+
+    public function test_file_only_submission_shows_no_empty_text_section(): void
+    {
+        Storage::fake('local');
+
+        $teacher = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+        $assignment = $this->assignmentFor($teacher);
+        $file = UploadedFile::fake()->create('report.pdf', 100);
+        $path = $file->store('submissions', 'local');
+
+        $submission = Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'file_path' => $path,
+            'submitted_at' => now(),
+        ]);
+
+        $response = $this->actingAs($teacher)
+            ->get(route('submissions.show', $submission));
+        
+        $response->assertOk()
+            ->assertSee('Download file')
+            ->assertDontSee('No content or file submitted');
+    }
+
+    public function test_html_in_student_answer_is_escaped_in_submission_page(): void
+    {
+        $teacher = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+        $assignment = $this->assignmentFor($teacher);
+        $submission = Submission::create([
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'content' => '<script>alert("xss")</script><b>bold</b>',
+            'submitted_at' => now(),
+        ]);
+
+        $response = $this->actingAs($teacher)
+            ->get(route('submissions.show', $submission));
+        
+        // Should see escaped HTML entities, not raw HTML tags in the content
+        $response->assertOk()
+            ->assertSee('<script>alert("xss")</script>')
+            ->assertSee('<b>bold</b>');
+    }
 }
