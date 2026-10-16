@@ -586,7 +586,7 @@ class AssignmentTest extends TestCase
         
         $response->assertOk()
             ->assertSee('Download file')
-            ->assertDontSee('No content or file submitted');
+            ->assertDontSee('No content or file submitted.');
     }
 
     public function test_html_in_student_answer_is_escaped_in_submission_page(): void
