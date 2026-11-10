@@ -13,6 +13,7 @@ class Assignment extends Model
         'title',
         'instructions',
         'due_at',
+        'max_score',
     ];
 
     protected function casts(): array

@@ -1,3 +1,5 @@
+@use('App\Models\Grade')
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -7,11 +9,10 @@
         <title>Student Dashboard - iLearnLagao</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-[#0a0a0a] text-white">
         {{-- Fixed left nav (~220px); collapses to top bar + drawer on mobile --}}
-        <x-dashboard-sidebar active="dashboard" role="student" />
+        <x-dashboard-sidebar active="grades" role="student" />
 
         {{-- Main + right widgets sit beside the fixed sidebar --}}
         <div class="min-h-screen lg:pl-[220px]">
@@ -104,9 +105,33 @@
 
                     <section>
                         <h2 class="mb-4 text-xl font-semibold tracking-tight text-white">Recent grades</h2>
-                        <div class="rounded-xl bg-[#1a1a1a] px-5 py-4">
-                            <p class="text-zinc-400 text-sm">Grades will appear here after the Grades module is implemented.</p>
-                        </div>
+
+                        @php
+                            $recentGrades = Grade::whereHas('submission', function ($query) {
+                                $query->where('student_id', auth()->id());
+                            })
+                                ->with(['submission.assignment', 'teacher'])
+                                ->latest()
+                                ->take(3)
+                                ->get();
+                        @endphp
+
+                        @if ($recentGrades->isEmpty())
+                            <div class="rounded-xl bg-[#1a1a1a] px-5 py-4 text-center">
+                                <p class="text-sm text-zinc-400">You don't have any grades yet.</p>
+                            </div>
+                        @else
+                            @foreach ($recentGrades as $grade)
+                                <a href="{{ route('grades.index') }}"
+                                   class="block rounded-xl bg-[#1a1a1a] px-5 py-4 mb-3 last:mb-0 hover:bg-[#1f1f1f]">
+                                    <span class="font-medium text-white">{{ $grade->submission->assignment->title }}</span>
+                                    <p class="mt-2 text-xs text-zinc-500">
+                                        Grade by {{ $grade->teacher?->name }}
+                                        - {{ (int) ($grade->score ?? 0) }}/{{ (int) ($grade->submission->assignment->max_score ?? 100) }}
+                                    </p>
+                                </a>
+                            @endforeach
+                        @endif
                     </section>
                 </aside>
             </div>

@@ -54,6 +54,26 @@
             </div>
         @endif
 
+        {{-- Student: grade badge on their own submission --}}
+        @if ($isStudent)
+            @foreach ($assignment->submissions()->where('student_id', auth()->id())->with('grade')->get() as $submission)
+                @php
+                    $grade = $submission->grade;
+                    $score = (int) ($grade?->score ?? 0);
+                    $max   = (int) ($submission->assignment->max_score ?? 100);
+                @endphp
+                @if ($grade)
+                    <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-[#1e3a5f]/10 px-2 py-1 text-xs font-medium text-blue-400">
+                        Graded {{ $score }}/{{ $max }}
+                    </span>
+                @else
+                    <span class="mt-2 inline-flex items-center gap-1 rounded-full bg-zinc-700 px-2 py-1 text-xs font-medium text-zinc-500">
+                        Not graded
+                    </span>
+                @endif
+            @endforeach
+        @endif
+
         @if ($isStudent)
             <div class="mt-3 pt-3 border-t border-white/5 text-xs text-zinc-500">
                 @if ($isSubmitted)

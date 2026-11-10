@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AssignmentController;
+use App\Http\Controllers\GradeController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SubmissionController;
@@ -91,6 +92,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/assignments/{assignment}/submissions', [SubmissionController::class, 'store'])->name('submissions.store');
     Route::get('/submissions/{submission}', [SubmissionController::class, 'show'])->name('submissions.show');
     Route::get('/submissions/{submission}/download', [SubmissionController::class, 'download'])->name('submissions.download');
+});
+
+// Grades — teacher grade a submission; any user can view their own grades
+Route::middleware(['auth', 'teacher'])->group(function () {
+    Route::get('/grades/create/{submission}', [GradeController::class, 'create'])->name('grades.create');
+    Route::post('/grades', [GradeController::class, 'store'])->name('grades.store');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/grades', [GradeController::class, 'index'])->name('grades.index');
 });
 
 require __DIR__.'/auth.php';

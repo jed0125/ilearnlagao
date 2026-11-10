@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use App\Models\Grade;
 
 class User extends Authenticatable
 {
@@ -100,5 +101,13 @@ class User extends Authenticatable
     public function submissions(): HasMany
     {
         return $this->hasMany(Submission::class, 'student_id');
+    }
+
+    /**
+     * Get all grades this teacher has assigned.
+     */
+    public function grades(): HasMany
+    {
+        return $this->hasMany(Grade::class, 'teacher_id');
     }
 }

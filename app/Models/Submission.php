@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Grade;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Submission extends Model
 {
@@ -30,5 +32,13 @@ class Submission extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_id');
+    }
+
+    /**
+     * The grade attached to this submission, if one exists.
+     */
+    public function grade(): HasOne
+    {
+        return $this->hasOne(Grade::class);
     }
 }

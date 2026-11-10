@@ -64,6 +64,22 @@
                         <x-input-error :messages="$errors->get('due_at')" class="mt-2" />
                     </div>
 
+                    <div>
+                        <label for="max_score" class="mb-1.5 block text-sm text-zinc-400">Max score</label>
+                        <input
+                            type="number"
+                            id="max_score"
+                            name="max_score"
+                            min="1"
+                            max="1000"
+                            value="{{ old('max_score', 100) }}"
+                            class="w-full rounded-lg border border-zinc-700 bg-[#111] px-4 py-3 text-white placeholder-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            required
+                        >
+                        <p class="mt-1 text-xs text-zinc-500">Maximum score for this assignment (default 100).</p>
+                        <x-input-error :messages="$errors->get('max_score')" class="mt-2" />
+                    </div>
+
                     <div class="flex items-center gap-3 border-t border-white/5 pt-5">
                         <button
                             type="submit"

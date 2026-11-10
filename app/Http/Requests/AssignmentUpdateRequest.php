@@ -18,6 +18,7 @@ class AssignmentUpdateRequest extends FormRequest
             'title' => 'required|string|max:255',
             'instructions' => 'required|string',
             'due_at' => 'required|date|after:now',
+            'max_score' => 'nullable|integer|min:0|max:1000',
         ];
     }
 }

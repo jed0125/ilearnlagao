@@ -156,6 +156,10 @@
 
                                 <div class="mt-4 space-y-3">
                                     @foreach ($submissions as $submission)
+                                        @php
+                                            $grade = $submission->grade;
+                                            $maxScore = $submission->assignment->max_score ?? 100;
+                                        @endphp
                                         <div class="flex items-center justify-between gap-4 rounded-lg bg-[#111] border border-zinc-800 p-4">
                                             <div class="flex items-center gap-3">
                                                 <div class="w-10 h-10 rounded-full bg-zinc-800 flex items-center justify-center">
@@ -174,6 +178,13 @@
                                                     $typeLabel = $hasText && $hasFile ? 'Text + file' : ($hasText ? 'Text answer' : ($hasFile ? 'File' : 'Empty'));
                                                 @endphp
                                                 <span class="text-xs text-zinc-500">{{ $typeLabel }}</span>
+                                                
+                                                @if ($grade)
+                                                    <span class="text-sm font-medium text-emerald-400">Graded {{ (int)$grade->score }}/{{ $maxScore }}</span>
+                                                @else
+                                                    <span class="text-sm font-medium text-zinc-500">Not graded</span>
+                                                @endif
+                                                
                                                 @if ($hasFile)
                                                     <a href="{{ route('submissions.download', $submission) }}"
                                                        class="rounded-lg border border-zinc-700 px-3 py-1.5 text-sm text-blue-400 transition-colors hover:border-blue-500 hover:text-blue-300">
