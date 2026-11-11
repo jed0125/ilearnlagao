@@ -1,5 +1,3 @@
-@use('App\Models\Grade')
-
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
@@ -9,10 +7,11 @@
         <title>Student Dashboard - iLearnLagao</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-[#0a0a0a] text-white">
         {{-- Fixed left nav (~220px); collapses to top bar + drawer on mobile --}}
-        <x-dashboard-sidebar active="grades" role="student" />
+        <x-dashboard-sidebar active="dashboard" role="student" />
 
         {{-- Main + right widgets sit beside the fixed sidebar --}}
         <div class="min-h-screen lg:pl-[220px]">
@@ -107,7 +106,7 @@
                         <h2 class="mb-4 text-xl font-semibold tracking-tight text-white">Recent grades</h2>
 
                         @php
-                            $recentGrades = Grade::whereHas('submission', function ($query) {
+                            $recentGrades = \App\Models\Grade::whereHas('submission', function ($query) {
                                 $query->where('student_id', auth()->id());
                             })
                                 ->with(['submission.assignment', 'teacher'])

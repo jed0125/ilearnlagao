@@ -7,8 +7,11 @@
         <title>Teacher Dashboard - iLearnLagao</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-[#0a0a0a] text-white">
+        <x-dashboard-sidebar active="dashboard" role="teacher" />
+
         {{-- Content sits directly beside the 220px sidebar; columns stay close together --}}
         <div class="min-h-screen lg:pl-[220px]">
             <div class="grid grid-cols-1 gap-6 px-4 pb-8 pt-20 sm:px-6 lg:grid-cols-[minmax(0,1fr)_240px] lg:gap-6 lg:px-6 lg:pt-6">

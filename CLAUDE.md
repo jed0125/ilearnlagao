@@ -51,7 +51,7 @@ To run the application locally:
 php artisan serve
 ```
 
-Navigate to `http://localhost:8000` in your browser.
+Navigate to `http://localhospt:8000` in your browser.
 
 ## Security
 
