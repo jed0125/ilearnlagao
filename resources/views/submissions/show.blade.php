@@ -7,6 +7,7 @@
         <title>{{ $submission->assignment->title }} - iLearnLagao</title>
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-[#0a0a0a] text-white">
         @php
@@ -21,11 +22,8 @@
 
                 {{-- Back links --}}
                 @if ($isOwner)
-                    <a href="{{ route('submissions.download', $submission) }}" class="text-sm text-zinc-400 hover:text-white mr-4 inline-flex items-center gap-1">
-                        &larr; Download
-                    </a>
-                    <a href="{{ route('assignments.show', $submission->assignment) }}" class="text-sm text-zinc-400 hover:text-white">
-                        &larr; Back to {{ $submission->assignment->title }}
+                    <a href="{{ route('grades.index') }}" class="text-sm text-zinc-400 hover:text-white">
+                        &larr; Grades
                     </a>
                 @else
                     <a href="{{ route('assignments.show', $submission->assignment) }}" class="text-sm text-zinc-400 hover:text-white">

@@ -74,7 +74,7 @@
             Assignments
         </a>
 
-        <a href="#" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors {{ $navClass('grades') }}">
+        <a href="{{ route('grades.index') }}" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors {{ $navClass('grades') }}">
             <svg class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 19V5M9 19v-8M13 19V9M17 19v-4" />
             </svg>

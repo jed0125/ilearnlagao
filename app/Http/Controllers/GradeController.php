@@ -15,27 +15,46 @@ class GradeController extends Controller
 {
     /**
      * Display a listing of grades.
-     * Students see their own grades; teachers see grades they've entered.
+     * Students see their own graded submissions; teachers see grades they've entered
+     * plus ungraded submissions for their assignments.
      */
     public function index(): View
     {
         $user = Auth::user();
 
         if ($user->isStudent()) {
+            // Students only ever see grades on their own submissions.
             $grades = Grade::whereHas('submission', function ($query) use ($user) {
                     $query->where('student_id', $user->id);
                 })
                 ->with(['submission.assignment', 'teacher'])
                 ->latest('graded_at')
                 ->paginate(15);
-        } else {
-            $grades = Grade::where('teacher_id', $user->id)
-                ->with(['submission.student', 'submission.assignment'])
-                ->latest('graded_at')
-                ->paginate(15);
+
+            $ungradedSubmissions = collect();
+
+            return view('grades.index', compact('grades', 'ungradedSubmissions'));
         }
 
-        return view('grades.index', compact('grades'));
+        // Teachers: show grades they've entered on their own assignments,
+        // plus the submissions on those assignments that are still waiting to be graded.
+        $grades = Grade::where('teacher_id', $user->id)
+            ->whereHas('submission.assignment', function ($query) use ($user) {
+                $query->where('teacher_id', $user->id);
+            })
+            ->with(['submission.student', 'submission.assignment'])
+            ->latest('graded_at')
+            ->paginate(15);
+
+        $ungradedSubmissions = Submission::whereHas('assignment', function ($query) use ($user) {
+                    $query->where('teacher_id', $user->id);
+                })
+                ->whereDoesntHave('grade')
+                ->with(['student', 'assignment'])
+                ->latest('submitted_at')
+                ->paginate(15);
+
+        return view('grades.index', compact('grades', 'ungradedSubmissions'));
     }
 
     /**

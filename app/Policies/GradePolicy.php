@@ -15,12 +15,16 @@ class GradePolicy
 
     public function view(User $user, Grade $grade): bool
     {
-        // Students can only view grades on their own submissions; teachers can view grades for their assignments.
+        // Students can only view grades on their own submissions.
         if ($user->isStudent()) {
             return $grade->submission->student_id === $user->id;
         }
 
-        return $grade->submission->assignment->teacher_id === $user->id;
+        // Teachers can only view grades they themselves entered on assignments they own —
+        // this prevents one teacher from ever seeing another teacher's grades.
+        return $user->isTeacher()
+            && $grade->teacher_id === $user->id
+            && $grade->submission->assignment->teacher_id === $user->id;
     }
 
     public function update(User $user, Grade $grade): bool

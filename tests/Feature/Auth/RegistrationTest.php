@@ -16,16 +16,32 @@ class RegistrationTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_new_users_can_register(): void
+    public function test_new_student_can_register(): void
     {
         $response = $this->post('/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+            'name' => 'Test Student',
+            'email' => 'student@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'role' => 'student',
+            'section' => 'Grade 10 - Diamond',
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('student.dashboard', absolute: false));
+    }
+
+    public function test_new_teacher_can_register(): void
+    {
+        $response = $this->post('/register', [
+            'name' => 'Test Teacher',
+            'email' => 'teacher@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'role' => 'teacher',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('teacher.dashboard', absolute: false));
     }
 }

@@ -177,6 +177,21 @@ class GradeTest extends TestCase
             ->assertSee('Submitted');
     }
 
+    public function test_teacher_sees_grades_link_on_submission_page(): void
+    {
+        [$teacher, $student] = $this->usersFor('teacher');
+        [$submission, $assignment] = $this->submissionFor($teacher, $student, ['title' => 'Test assignment']);
+
+        $response = $this->actingAs($teacher)
+            ->get(route('submissions.show', $submission));
+
+        $response->assertOk()
+            ->assertSee('Grades')
+            ->assertSee(route('grades.index'))
+            ->assertDontSee('Back to')
+            ->assertDontSee('Download');
+    }
+
     public function test_other_students_cannot_see_the_grade_form(): void
     {
         [$teacher, $student] = $this->usersFor('teacher');
@@ -312,5 +327,149 @@ class GradeTest extends TestCase
 
         // Teacher B does NOT see Teacher A's grade on their own dashboard
         $this->assertTrue($teacherResponse->isOk());
+    }
+
+    public function test_a_student_sees_only_their_own_grades(): void
+    {
+        $studentA = User::factory()->student()->create();
+        $studentB = User::factory()->student()->create();
+        $teacherA = User::factory()->teacher()->create();
+        $teacherB = User::factory()->teacher()->create();
+
+        // Student A's submission on Teacher A's assignment, graded
+        [$submissionA, $_] = $this->submissionFor($teacherA, $studentA, ['title' => 'Teacher A Assignment']);
+        $this->actingAs($teacherA)->post(route('grades.store', [
+            'submission_id' => $submissionA->id,
+            'score' => '80',
+        ]))->assertRedirect();
+
+        // Student B's submission on Teacher B's assignment, graded
+        [$submissionB, $_] = $this->submissionFor($teacherB, $studentB, ['title' => 'Teacher B Assignment']);
+        $this->actingAs($teacherB)->post(route('grades.store', [
+            'submission_id' => $submissionB->id,
+            'score' => '90',
+        ]))->assertRedirect();
+
+        // Student A sees only their own grade
+        $response = $this->actingAs($studentA)->get(route('grades.index'));
+        $response->assertOk()
+            ->assertSee('Teacher A Assignment')
+            ->assertDontSee('Teacher B Assignment');
+
+        // Student B sees only their own grade
+        $response = $this->actingAs($studentB)->get(route('grades.index'));
+        $response->assertOk()
+            ->assertSee('Teacher B Assignment')
+            ->assertDontSee('Teacher A Assignment');
+    }
+
+    public function test_a_teacher_sees_only_grades_for_their_own_assignments(): void
+    {
+        $teacherA = User::factory()->teacher()->create();
+        $teacherB = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+        $student2 = User::factory()->student()->create();
+
+        // Grades given by Teacher A
+        [$submissionA, $_] = $this->submissionFor($teacherA, $student, ['title' => 'Teacher A Assignment']);
+        $this->actingAs($teacherA)->post(route('grades.store', [
+            'submission_id' => $submissionA->id,
+            'score' => '80',
+        ]))->assertRedirect();
+
+        // Grade given by Teacher B on Teacher B's assignment
+        [$submissionB, $_] = $this->submissionFor($teacherB, $student2, ['title' => 'Teacher B Assignment']);
+        $this->actingAs($teacherB)->post(route('grades.store', [
+            'submission_id' => $submissionB->id,
+            'score' => '90',
+        ]))->assertRedirect();
+
+        // Teacher A sees only grades they gave
+        $response = $this->actingAs($teacherA)->get(route('grades.index'));
+        $response->assertOk()
+            ->assertSee('Teacher A Assignment')
+            ->assertDontSee('Teacher B Assignment');
+
+        // Teacher B sees only grades they gave
+        $response = $this->actingAs($teacherB)->get(route('grades.index'));
+        $response->assertOk()
+            ->assertSee('Teacher B Assignment')
+            ->assertDontSee('Teacher A Assignment');
+    }
+
+    public function test_a_teacher_cannot_see_another_teachers_grades(): void
+    {
+        $teacherA = User::factory()->teacher()->create();
+        $teacherB = User::factory()->teacher()->create();
+        $student = User::factory()->student()->create();
+
+        // Teacher B grades their own assignment's submission
+        [$submissionB, $_] = $this->submissionFor($teacherB, $student, ['title' => 'Teacher B Assignment']);
+        $this->actingAs($teacherB)->post(route('grades.store', [
+            'submission_id' => $submissionB->id,
+            'score' => '90',
+        ]))->assertRedirect();
+
+        // Teacher A views /grades — must not see Teacher B's grade
+        $response = $this->actingAs($teacherA)->get(route('grades.index'));
+        $response->assertOk()
+            ->assertDontSee('Teacher B Assignment');
+    }
+
+    public function test_a_teacher_sees_ungraded_submissions_waiting_to_be_graded(): void
+    {
+        $teacherA = User::factory()->teacher()->create();
+        $teacherB = User::factory()->teacher()->create();
+        $studentA = User::factory()->student()->create();
+        $studentB = User::factory()->student()->create();
+
+        // Ungraded submission on Teacher A's assignment
+        [$ungradedSubmission, $_] = $this->submissionFor($teacherA, $studentA, ['title' => 'Ungraded Assignment']);
+
+        // Graded submission on Teacher B's assignment (must not leak into Teacher A's list)
+        [$gradedSubmission, $_] = $this->submissionFor($teacherB, $studentB, ['title' => 'Graded Assignment']);
+        $this->actingAs($teacherB)->post(route('grades.store', [
+            'submission_id' => $gradedSubmission->id,
+            'score' => '85',
+        ]))->assertRedirect();
+
+        $response = $this->actingAs($teacherA)->get(route('grades.index'));
+        $response->assertOk()
+            ->assertSee('Waiting to be graded')
+            ->assertSee('Ungraded Assignment')
+            ->assertSee('Not graded yet')
+            ->assertSee($studentA->name)
+            ->assertDontSee('Graded Assignment');
+    }
+
+    public function test_the_grades_sidebar_link_points_to_the_grades_index_for_both_roles(): void
+    {
+        $expectedHref = route('grades.index');
+
+        foreach (['student', 'teacher'] as $role) {
+            $user = User::factory()->{$role}()->create();
+
+            $this->actingAs($user);
+
+            $html = view('components.dashboard-sidebar', [
+                'active' => 'grades',
+                'role' => $role,
+            ])->render();
+
+            $this->assertStringContainsString('href="' . $expectedHref . '"', $html);
+        }
+
+        // The Grades link must not be a placeholder
+        $user = User::factory()->student()->create();
+        $this->actingAs($user);
+
+        $html = view('components.dashboard-sidebar', [
+            'active' => 'grades',
+            'role' => 'student',
+        ])->render();
+
+        // Find the Grades link specifically and ensure it's not a placeholder
+        $this->assertStringContainsString('href="' . $expectedHref . '"', $html);
+        $this->assertStringNotContainsString('href="#">Grades</a>', $html);
     }
 }
