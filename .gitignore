@@ -22,3 +22,7 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Local AI tool settings
+/.claude/settings.local.json
+/.kilo
