@@ -24,7 +24,7 @@ class RegistrationTest extends TestCase
             'password' => 'password',
             'password_confirmation' => 'password',
             'role' => 'student',
-            'section' => 'Grade 10 - Diamond',
+            'section' => 'Grade 12 - STEM A',
         ]);
 
         $this->assertAuthenticated();

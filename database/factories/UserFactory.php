@@ -57,7 +57,7 @@ class UserFactory extends Factory
     /**
      * Indicate that the user is a student in the given section.
      */
-    public function student(string $section = 'Grade 10 - Diamond'): static
+    public function student(string $section = 'Grade 12 - STEM A'): static
     {
         return $this->state(fn (array $attributes) => [
             'role' => 'student',

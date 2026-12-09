@@ -55,7 +55,7 @@
                 type="text"
                 id="section"
                 name="section"
-                placeholder="e.g. Grade 10 - Diamond"
+                placeholder="e.g. Grade 12 - STEM A"
                 class="w-full rounded-lg border border-zinc-700 bg-[#111] px-4 py-3 text-white placeholder-zinc-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
                 value="{{ old('section') }}"
                 autocomplete="organization-title"
